@@ -1,8 +1,11 @@
 package tests;
 
 import com.codeborne.selenide.SelenideElement;
+import com.codeborne.selenide.logevents.SelenideLogger;
 import data.DataGenerator;
 import data.DeliveryInfo;
+import io.qameta.allure.selenide.AllureSelenide;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.Keys;
@@ -17,8 +20,17 @@ public class DeliveryTest {
 
     @BeforeEach
     void setup() {
+        // Листенер: интеграция Allure с Selenide
+        SelenideLogger.addListener("AllureSelenide",
+                new AllureSelenide().screenshots(true).savePageSource(false));
+
         open("http://localhost:9999");
         AllureHelper.screenshot("Открыли форму");
+    }
+
+    @AfterEach
+    void tearDown() {
+        SelenideLogger.removeListener("AllureSelenide");
     }
 
     private void fillForm(DeliveryInfo info) {
@@ -59,7 +71,6 @@ public class DeliveryTest {
         replanButton.shouldBe(visible).click();
         AllureHelper.screenshot("Подтвердили перепланирование");
 
-        // Ждём до 5 секунд, пока уведомление появится
         $("[data-test-id=success-notification]")
                 .shouldBe(visible, Duration.ofSeconds(5))
                 .shouldHave(text("Встреча успешно запланирована на " + newDate));
